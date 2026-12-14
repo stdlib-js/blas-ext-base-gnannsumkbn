@@ -41,50 +41,46 @@ limitations under the License.
 
 <!-- /.intro -->
 
+<section class="installation">
 
+## Installation
+
+```bash
+npm install @stdlib/blas-ext-base-gnannsumkbn
+```
+
+Alternatively,
+
+-   To load the package in a website via a `script` tag without installation and bundlers, use the [ES Module][es-module] available on the [`esm`][esm-url] branch (see [README][esm-readme]).
+-   If you are using Deno, visit the [`deno`][deno-url] branch (see [README][deno-readme] for usage intructions).
+-   For use in Observable, or in browser/node environments, use the [Universal Module Definition (UMD)][umd] build available on the [`umd`][umd-url] branch (see [README][umd-readme]).
+
+The [branches.md][branches-url] file summarizes the available branches and displays a diagram illustrating their relationships.
+
+To view installation and usage instructions specific to each branch build, be sure to explicitly navigate to the respective README files on each branch, as linked to above.
+
+</section>
 
 <section class="usage">
 
 ## Usage
 
-To use in Observable,
-
 ```javascript
-gnannsumkbn = require( 'https://cdn.jsdelivr.net/gh/stdlib-js/blas-ext-base-gnannsumkbn@umd/browser.js' )
+var gnannsumkbn = require( '@stdlib/blas-ext-base-gnannsumkbn' );
 ```
 
-To vendor stdlib functionality and avoid installing dependency trees for Node.js, you can use the UMD server build:
-
-```javascript
-var gnannsumkbn = require( 'path/to/vendor/umd/blas-ext-base-gnannsumkbn/index.js' )
-```
-
-To include the bundle in a webpage,
-
-```html
-<script type="text/javascript" src="https://cdn.jsdelivr.net/gh/stdlib-js/blas-ext-base-gnannsumkbn@umd/browser.js"></script>
-```
-
-If no recognized module system is present, access bundle contents via the global scope:
-
-```html
-<script type="text/javascript">
-(function () {
-    window.gnannsumkbn;
-})();
-</script>
-```
-
-#### gnannsumkbn( N, x, strideX, out, strideOut )
+#### gnannsumkbn( N, x, strideX, sum, count )
 
 Computes the sum of strided array elements, ignoring `NaN` values and using an improved Kahan–Babuška algorithm.
 
 ```javascript
 var x = [ 1.0, -2.0, NaN, 2.0 ];
-var out = [ 0.0, 0 ];
+var sum = [ 0.0 ];
+var count = [ 0 ];
 
-var v = gnannsumkbn( x.length, x, 1, out, 1 );
-// returns [ 1.0, 3 ]
+gnannsumkbn( x.length, x, 1, sum, count );
+// sum => [ 1.0 ]
+// count => [ 3 ]
 ```
 
 The function has the following parameters:
@@ -92,17 +88,19 @@ The function has the following parameters:
 -   **N**: number of indexed elements.
 -   **x**: input [`Array`][mdn-array] or [`typed array`][mdn-typed-array].
 -   **strideX**: stride length for `x`.
--   **out**: output [`Array`][mdn-array] or [`typed array`][mdn-typed-array] whose first element is the sum and whose second element is the number of non-NaN elements.
--   **strideOut**: stride length for `out`.
+-   **sum**: [`Array`][mdn-array] or [`typed array`][mdn-typed-array] containing a single element which is overwritten by the sum.
+-   **count**: [`Array`][mdn-array] or [`typed array`][mdn-typed-array] containing a single element which is overwritten by the number of non-NaN elements.
 
 The `N` and stride parameters determine which elements are accessed at runtime. For example, to compute the sum of every other element:
 
 ```javascript
 var x = [ 1.0, 2.0, NaN, -7.0, NaN, 3.0, 4.0, 2.0 ];
-var out = [ 0.0, 0 ];
+var sum = [ 0.0 ];
+var count = [ 0 ];
 
-var v = gnannsumkbn( 4, x, 2, out, 1 );
-// returns [ 5.0, 2 ]
+gnannsumkbn( 4, x, 2, sum, count );
+// sum => [ 5.0 ]
+// count => [ 2 ]
 ```
 
 Note that indexing is relative to the first index. To introduce an offset, use [`typed array`][mdn-typed-array] views.
@@ -115,38 +113,48 @@ var Float64Array = require( '@stdlib/array-float64' );
 var x0 = new Float64Array( [ 2.0, 1.0, NaN, -2.0, -2.0, 2.0, 3.0, 4.0 ] );
 var x1 = new Float64Array( x0.buffer, x0.BYTES_PER_ELEMENT*1 ); // start at 2nd element
 
-var out0 = new Float64Array( 4 );
-var out1 = new Float64Array( out0.buffer, out0.BYTES_PER_ELEMENT*2 ); // start at 3rd element
+var sum = [ 0.0 ];
+var count = [ 0 ];
 
-var v = gnannsumkbn( 4, x1, 2, out1, 1 );
-// returns <Float64Array>[ 5.0, 4 ]
+gnannsumkbn( 4, x1, 2, sum, count );
+// sum => [ 5.0 ]
+// count => [ 4 ]
 ```
 
-#### gnannsumkbn.ndarray( N, x, strideX, offsetX, out, strideOut, offsetOut )
+<!-- lint disable maximum-heading-length -->
+
+#### gnannsumkbn.ndarray( N, x, strideX, offsetX, sum, offsetSum, count, offsetCount )
+
+<!-- lint enable maximum-heading-length -->
 
 Computes the sum of strided array elements, ignoring `NaN` values and using an improved Kahan–Babuška algorithm and alternative indexing semantics.
 
 ```javascript
 var x = [ 1.0, -2.0, NaN, 2.0 ];
-var out = [ 0.0, 0 ];
+var sum = [ 0.0 ];
+var count = [ 0 ];
 
-var v = gnannsumkbn.ndarray( x.length, x, 1, 0, out, 1, 0 );
-// returns [ 1.0, 3 ]
+gnannsumkbn.ndarray( x.length, x, 1, 0, sum, 0, count, 0 );
+// sum => [ 1.0 ]
+// count => [ 3 ]
 ```
 
 The function has the following additional parameters:
 
 -   **offsetX**: starting index for `x`.
--   **offsetOut**: starting index for `out`.
+-   **offsetSum**: index of the element in `sum`.
+-   **offsetCount**: index of the element in `count`.
 
 While [`typed array`][mdn-typed-array] views mandate a view offset based on the underlying buffer, the offset parameters support indexing semantics based on starting indices. For example, to calculate the sum of every other element starting from the second element:
 
 ```javascript
 var x = [ 2.0, 1.0, NaN, -2.0, -2.0, 2.0, 3.0, 4.0 ];
-var out = [ 0.0, 0.0, 0.0, 0 ];
+var sum = [ 0.0, 0.0 ];
+var count = [ 0, 0, 0 ];
 
-var v = gnannsumkbn.ndarray( 4, x, 2, 1, out, 2, 1 );
-// returns [ 0.0, 5.0, 0.0, 4 ]
+gnannsumkbn.ndarray( 4, x, 2, 1, sum, 1, count, 2 );
+// sum => [ 0.0, 5.0 ]
+// count => [ 0, 0, 4 ]
 ```
 
 </section>
@@ -157,7 +165,7 @@ var v = gnannsumkbn.ndarray( 4, x, 2, 1, out, 2, 1 );
 
 ## Notes
 
--   If `N <= 0`, both functions return a sum equal to `0.0`.
+-   If `N <= 0`, both functions set the sum to `0.0` and the number of non-NaN elements to `0`.
 -   Both functions support array-like objects having getter and setter accessors for array element access (e.g., [`@stdlib/array-base/accessor`][@stdlib/array/base/accessor]).
 
 </section>
@@ -170,17 +178,11 @@ var v = gnannsumkbn.ndarray( 4, x, 2, 1, out, 2, 1 );
 
 <!-- eslint no-undef: "error" -->
 
-```html
-<!DOCTYPE html>
-<html lang="en">
-<body>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/gh/stdlib-js/random-base-bernoulli@umd/browser.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/gh/stdlib-js/random-base-discrete-uniform@umd/browser.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/gh/stdlib-js/array-filled-by@umd/browser.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/gh/stdlib-js/array-float64@umd/browser.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/gh/stdlib-js/blas-ext-base-gnannsumkbn@umd/browser.js"></script>
-<script type="text/javascript">
-(function () {
+```javascript
+var bernoulli = require( '@stdlib/random-base-bernoulli' );
+var discreteUniform = require( '@stdlib/random-base-discrete-uniform' );
+var filledarrayBy = require( '@stdlib/array-filled-by' );
+var gnannsumkbn = require( '@stdlib/blas-ext-base-gnannsumkbn' );
 
 function rand() {
     if ( bernoulli( 0.8 ) > 0 ) {
@@ -192,14 +194,11 @@ function rand() {
 var x = filledarrayBy( 10, 'float64', rand );
 console.log( x );
 
-var out = new Float64Array( 2 );
-gnannsumkbn( x.length, x, 1, out, 1 );
-console.log( out );
-
-})();
-</script>
-</body>
-</html>
+var sum = [ 0.0 ];
+var count = [ 0 ];
+gnannsumkbn( x.length, x, 1, sum, count );
+console.log( sum );
+console.log( count );
 ```
 
 </section>
@@ -308,13 +307,13 @@ Copyright &copy; 2016-2026. The Stdlib [Authors][stdlib-authors].
 
 [mdn-typed-array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray
 
-[@stdlib/array/base/accessor]: https://github.com/stdlib-js/array-base-accessor/tree/umd
+[@stdlib/array/base/accessor]: https://github.com/stdlib-js/array-base-accessor
 
 [@neumaier:1974a]: https://doi.org/10.1002/zamm.19740540106
 
 <!-- <related-links> -->
 
-[@stdlib/blas/ext/base/dnannsumkbn]: https://github.com/stdlib-js/blas-ext-base-dnannsumkbn/tree/umd
+[@stdlib/blas/ext/base/dnannsumkbn]: https://github.com/stdlib-js/blas-ext-base-dnannsumkbn
 
 <!-- </related-links> -->
 
